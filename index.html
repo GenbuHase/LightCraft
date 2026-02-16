@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LightCraft - 軽量・高速なWebボクセルサンドボックス</title>
+    <meta name="description" content="わずか100KBで動作する超軽量ブラウザボクセルゲーム。Minecraft風の無限の地形で建築・探索を楽しもう。インストール不要、即座にプレイ可能！">
+    <meta property="og:title" content="LightCraft - 軽量・高速なWebボクセルサンドボックス">
+    <meta property="og:description" content="わずか100KBで動作する超軽量ブラウザボクセルゲーム。Minecraft風の無限の地形で建築・探索を楽しもう。">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+        }
+    }
+    </script>
+</head>
+<body>
+    <!-- スタート画面 -->
+    <div id="start-screen">
+        <div class="start-content">
+            <h1 class="game-title">
+                <span class="title-l">L</span><span class="title-i">i</span><span class="title-g">g</span><span class="title-h">h</span><span class="title-t1">t</span><span class="title-c">C</span><span class="title-r">r</span><span class="title-a">a</span><span class="title-f">f</span><span class="title-t2">t</span>
+            </h1>
+            <p class="start-subtitle">クリックして冒険を始めよう</p>
+            <div class="controls-info">
+                <div class="control-group">
+                    <h3>🎮 操作方法</h3>
+                    <div class="control-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span>移動</span></div>
+                    <div class="control-row"><kbd>Space</kbd> <span>ジャンプ</span></div>
+                    <div class="control-row"><kbd>Ctrl</kbd> <span>ダッシュ</span></div>
+                    <div class="control-row"><kbd>Space</kbd>×2 <span>飛行切替</span></div>
+                    <div class="control-row"><kbd>F5</kbd> <span>視点切替</span></div>
+                </div>
+                <div class="control-group">
+                    <h3>🔨 アクション</h3>
+                    <div class="control-row"><kbd>左クリック</kbd> <span>ブロック破壊</span></div>
+                    <div class="control-row"><kbd>右クリック</kbd> <span>ブロック設置</span></div>
+                    <div class="control-row"><kbd>1</kbd>~<kbd>9</kbd> / <kbd>ホイール</kbd> <span>ブロック選択</span></div>
+                    <div class="control-row"><kbd>E</kbd> <span>インベントリ</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ポーズ画面 -->
+    <div id="pause-screen" class="hidden">
+        <div class="pause-content">
+            <h2>⏸️ ポーズ中</h2>
+            <p>クリックして再開</p>
+        </div>
+    </div>
+
+    <!-- ゲームキャンバス -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud" class="hidden">
+        <div id="crosshair">
+            <div class="crosshair-h"></div>
+            <div class="crosshair-v"></div>
+        </div>
+        <div id="hotbar"></div>
+        <div id="info-panel">
+            <div id="coordinates"></div>
+            <div id="fps-counter"></div>
+        </div>
+        <div id="view-mode"></div>
+    </div>
+
+    <!-- インベントリ画面 -->
+    <div id="inventory-screen" class="hidden">
+        <div class="inventory-overlay"></div>
+        <div class="inventory-container">
+            <div class="inventory-header">
+                <h2 class="inventory-title">📦 インベントリ</h2>
+                <span class="inventory-close-hint"><kbd>E</kbd> で閉じる</span>
+            </div>
+            <div class="inventory-grid" id="inventory-grid"></div>
+            <div class="inventory-separator"></div>
+            <h3 class="inventory-subtitle">ホットバー <span class="inventory-subtitle-hint">ブロックを選択 → スロットをクリックで配置</span></h3>
+            <div class="inventory-hotbar" id="inventory-hotbar"></div>
+        </div>
+        <div id="held-block" class="hidden"></div>
+    </div>
+
+    <!-- ローディング -->
+    <div id="loading-screen" class="hidden">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>ワールドを生成中...</p>
+            <div class="loading-bar-container">
+                <div id="loading-bar" class="loading-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
