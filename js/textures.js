@@ -1,8 +1,9 @@
-// LightCraft - テクスチャアトラス (100ブロック対応)
+// LightCraft - テクスチャアトラス (200ブロック対応)
 import * as THREE from 'three';
 import { BlockType as B } from './blocks.js';
+import { EXTRA } from './blocks.js';
 
-const TL = 16, COLS = 16, ROWS = 8;
+const TL = 16, COLS = 16, ROWS = 16;
 
 // テクスチャスロット
 const T = {
@@ -103,6 +104,20 @@ f1(B.PURPUR, T.PURPUR);
 f1(B.COPPER_BLOCK, T.COPPER); f1(B.WEATHERED_COPPER, T.W_COPPER);
 f1(B.PACKED_ICE, T.PACKED_ICE);
 fTB(B.BONE_BLOCK, T.BONE_TOP, T.BONE_SIDE);
+
+// ========= 追加ブロックのスロット割当・面マッピング =========
+let _ns = 119;
+const _extraSlots = {};
+EXTRA.forEach(e => {
+    const id = e[0], tt = e[4];
+    if (tt === 'LG') {
+        _extraSlots[id] = [_ns++, _ns++];
+        F[id] = { top: _extraSlots[id][1], bottom: _extraSlots[id][1], side: _extraSlots[id][0] };
+    } else {
+        _extraSlots[id] = [_ns++];
+        F[id] = { top: _extraSlots[id][0], bottom: _extraSlots[id][0], side: _extraSlots[id][0] };
+    }
+});
 
 // ========= ユーティリティ =========
 function hash(x,y,s){const n=Math.sin(x*127.1+y*311.7+s*43758.5453)*43758.5453;return n-Math.floor(n);}
@@ -424,6 +439,42 @@ export function createTextureAtlas(){
         [T.C_YELLOW,240,210,50],[T.C_GREEN,60,130,50],[T.C_BLUE,40,55,155],
         [T.C_PURPLE,100,35,145],[T.C_BLACK,30,30,33]];
     sd=400; concs.forEach(([s,r,g,b])=>drawConcrete(c,s,r,g,b,sd++));
+
+    // ========= 追加ブロック描画 =========
+    let es = 600;
+    EXTRA.forEach(e => {
+        const [id,,, [r,g,b], tt,, ext] = e;
+        const s = _extraSlots[id];
+        switch(tt) {
+            case 'S': drawSolid(c,s[0],r,g,b,20,es++); break;
+            case 'M': { // smooth
+                const{x:ox,y:oy}=off(s[0]);
+                for(let y=0;y<TL;y++)for(let x=0;x<TL;x++){
+                    const h=hash(x,y,es);px(c,ox,oy,x,y,r+(h-.5)*10,g+(h-.5)*10,b+(h-.5)*10);}
+                es++; break; }
+            case 'C': drawConcrete(c,s[0],r,g,b,es++); break;
+            case 'W': drawWool(c,s[0],r,g,b,es++); break;
+            case 'P': drawPlank(c,s[0],r,g,b,es++); break;
+            case 'O': drawOre(c,s[0],r,g,b,es++); break;
+            case 'G': drawGem(c,s[0],r,g,b,20,20,20,es++); break;
+            case 'BR': drawBrickPat(c,s[0],r,g,b,ext[0],ext[1],ext[2],es++); break;
+            case 'LF': drawLeaf(c,s[0],r,g,b,es++); break;
+            case 'CB': drawCobbleTex(c,s[0],es++,false); break;
+            case 'GL': { // tinted glass
+                clr(c,s[0]);
+                const{x:ox,y:oy}=off(s[0]);
+                for(let y=0;y<TL;y++)for(let x=0;x<TL;x++){
+                    const h=hash(x,y,es);
+                    if(x<1||x>14||y<1||y>14) px(c,ox,oy,x,y,r*.7,g*.7,b*.7);
+                    else pxa(c,ox,oy,x,y,r+(h-.5)*20|0,g+(h-.5)*20|0,b+(h-.5)*20|0,0.4);}
+                es++; break; }
+            case 'LG': {
+                drawBark(c,s[0],ext.bark[0],ext.bark[1],ext.bark[2],es++);
+                drawRings(c,s[1],ext.ring[0],ext.ring[1],ext.ring[2],es++);
+                break; }
+            default: drawSolid(c,s[0],r,g,b,20,es++); break;
+        }
+    });
 
     const tex = new THREE.CanvasTexture(cv);
     tex.magFilter=THREE.NearestFilter; tex.minFilter=THREE.NearestFilter;
